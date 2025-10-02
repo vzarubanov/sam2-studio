@@ -16,16 +16,23 @@ import AppKit
 extension Color {
     #if canImport(UIKit)
     var asNative: UIColor { UIColor(self) }
+    var rgba: (red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {
+        var t = (CGFloat(), CGFloat(), CGFloat(), CGFloat())
+        asNative.getRed(&t.0, green: &t.1, blue: &t.2, alpha: &t.3)
+        return t
+    }
     #elseif canImport(AppKit)
     var asNative: NSColor { NSColor(self) }
-    #endif
-
     var rgba: (red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {
-        let color = asNative.usingColorSpace(.deviceRGB)!
+        // Convert to device RGB color space
+        guard let color = asNative.usingColorSpace(NSColorSpace.deviceRGB) else {
+            return (0, 0, 0, 0)
+        }
         var t = (CGFloat(), CGFloat(), CGFloat(), CGFloat())
         color.getRed(&t.0, green: &t.1, blue: &t.2, alpha: &t.3)
         return t
     }
+    #endif
 }
 
 func colorDistance(_ color1: Color, _ color2: Color) -> Double {

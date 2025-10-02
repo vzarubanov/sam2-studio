@@ -9,10 +9,12 @@ import SwiftUI
 
 @main
 struct SAM2_DemoApp: App {
-    var body: some Scene {
-        WindowGroup {
-            ContentView()
-        }
-        .windowToolbarStyle(UnifiedWindowToolbarStyle(showsTitle: false))
-    }
+	var body: some Scene {
+		WindowGroup {
+			ContentView()
+		}
+#if os(macOS)
+		.windowToolbarStyle(UnifiedWindowToolbarStyle(showsTitle: false))
+#endif
+	}
 }

@@ -4,11 +4,11 @@
 //
 //  Created by Cyril Zakka on 9/8/24.
 //
-
 import SwiftUI
 
 struct ImageView: View {
-    let image: NSImage
+	let image: NativeImage
+
     @Binding var currentScale: CGFloat
     @Binding var selectedTool: SAMTool?
     @Binding var selectedCategory: SAMCategory?
@@ -18,9 +18,9 @@ struct ImageView: View {
     @Binding var segmentationImages: [SAMSegmentation]
     @Binding var currentSegmentation: SAMSegmentation?
     @Binding var imageSize: CGSize
-    @Binding var originalSize: NSSize?
-    
-    @State var animationPoint: CGPoint = .zero
+		@Binding var originalSize: NativeSize?
+
+		@State var animationPoint: CGPoint = .zero
     @ObservedObject var sam2: SAM2
     @State private var error: Error?
     
@@ -29,14 +29,20 @@ struct ImageView: View {
     }
 
     var body: some View {
-        
-            Image(nsImage: image)
+#if os(macOS)
+			let img = Image(nsImage: image)
+#else
+			let img = Image(uiImage: image)
+#endif
+			return img
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .scaleEffect(currentScale)
                 .onTapGesture(coordinateSpace: .local) { handleTap(at: $0) }
                 .gesture(boundingBoxGesture)
+#if os(macOS)
                 .onHover { changeCursorAppearance(is: $0) }
+#endif
                 .background(GeometryReader { geometry in
                     Color.clear.preference(key: SizePreferenceKey.self, value: geometry.size)
                 })
@@ -70,6 +76,7 @@ struct ImageView: View {
         
     }
     
+#if os(macOS)
     private func changeCursorAppearance(is inside: Bool) {
         if inside {
             if selectedTool == pointTool {
@@ -81,6 +88,7 @@ struct ImageView: View {
             NSCursor.pop()
         }
     }
+#endif
     
     private var boundingBoxGesture: some Gesture {
         DragGesture(minimumDistance: 0)
@@ -149,3 +157,4 @@ extension CGPoint {
         CGPoint(x: x * size.width, y: y * size.height)
     }
 }
+

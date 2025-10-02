@@ -126,7 +126,7 @@ class SAM2: ObservableObject {
     }
 
     func bestMask(for output: SAM2_1SmallMaskDecoderFLOAT16Output) -> MLMultiArray {
-        if #available(macOS 15.0, *) {
+			if #available(iOS 15.0, macOS 15.0, *) {
             let scores = output.scoresShapedArray.scalars
             let argmax = scores.firstIndex(of: scores.max() ?? 0) ?? 0
             return MLMultiArray(output.low_res_masksShapedArray[0, argmax])
@@ -173,6 +173,9 @@ class SAM2: ObservableObject {
                 if v > maxValue { maxValue = v }
                 if v < minValue { minValue = v }
             }
+					guard maxValue != minValue else {
+						return nil
+					}
             let threshold = -minValue / (maxValue - minValue)
 
             // Resize first, then threshold
